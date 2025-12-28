@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IA Bolsa · Probabilidad por Métodos</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Probabilidad de Subir/Bajar</h1>
+        <p class="sub">Resultados por métodos + promedio (interfaz limpia)</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <form method="post" class="form">
+        <div class="row">
+          <div class="field">
+            <label>Ticker</label>
+            <input name="ticker" value="{{ ticker }}" placeholder="TSLA" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label>Inicio histórico</label>
+            <input name="start" value="{{ start }}" placeholder="2015-01-01" />
+          </div>
+
+          <div class="field">
+            <label>Horizonte</label>
+            <select name="horizon">
+              <option value="1" {% if horizon==1 %}selected{% endif %}>1 día</option>
+              <option value="5" {% if horizon==5 %}selected{% endif %}>5 días</option>
+              <option value="10" {% if horizon==10 %}selected{% endif %}>10 días</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>&nbsp;</label>
+            <button type="submit">Calcular</button>
+          </div>
+        </div>
+      </form>
+
+      {% if error %}
+        <div class="error">{{ error }}</div>
+      {% endif %}
+    </section>
+
+    {% if result %}
+      <section class="grid">
+        <div class="card">
+          <h2>Resumen</h2>
+          <div class="kpi">
+            <div>
+              <div class="kpi-label">Ticker</div>
+              <div class="kpi-value">{{ result.ticker }}</div>
+            </div>
+            <div>
+              <div class="kpi-label">Precio (último cierre)</div>
+              <div class="kpi-value">{{ "%.2f"|format(result.price) }}</div>
+            </div>
+            <div>
+              <div class="kpi-label">Fecha datos</div>
+              <div class="kpi-value">{{ result.asof }}</div>
+            </div>
+            <div>
+              <div class="kpi-label">Horizonte</div>
+              <div class="kpi-value">{{ result.horizon }} día(s)</div>
+            </div>
+          </div>
+
+          <div class="bar">
+            <div class="bar-title">Promedio (Ensemble)</div>
+            <div class="bar-row">
+              <div class="bar-track">
+                <div class="bar-fill" style="width: {{ (result.ensemble*100)|round(1) }}%"></div>
+              </div>
+              <div class="bar-num">{{ (result.ensemble*100)|round(1) }}% subir</div>
+            </div>
+            <div class="hint">Bajar: {{ (result.ensemble_down*100)|round(1) }}%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Métodos</h2>
+          <div class="table">
+            <div class="thead">
+              <div>Método</div>
+              <div>Prob. subir</div>
+              <div>Prob. bajar</div>
+            </div>
+
+            {% for name, p, desc in result.methods %}
+              <div class="trow">
+                <div>
+                  <div class="mname">{{ name }}</div>
+                  <div class="mdesc">{{ desc }}</div>
+                </div>
+                <div class="pcol">
+                  <div class="pill">{{ (p*100)|round(1) }}%</div>
+                  <div class="mini-track"><div class="mini-fill" style="width: {{ (p*100)|round(1) }}%"></div></div>
+                </div>
+                <div class="pcol">
+                  <div class="pill ghost">{{ ((1-p)*100)|round(1) }}%</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <footer class="footer">
+      <span>Nota: Son estimaciones basadas en reglas/modelo con histórico. No es certeza.</span>
+    </footer>
+  </div>
+</body>
+</html>
